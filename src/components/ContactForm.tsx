@@ -1,101 +1,155 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { EMAIL } from "./Layout";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
+const TOPICS = [
+  { value: "job", label: "A full-time role" },
+  { value: "contract", label: "A contract project" },
+  { value: "other", label: "Something else" },
+];
+
 export function ContactForm() {
-  const [status, setStatus] = useState<Status>("idle");
+  const location = useLocation();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [topic, setTopic] = useState("job");
   const [message, setMessage] = useState("");
+  const [company, setCompany] = useState("");
+  const [status, setStatus] = useState<Status>("idle");
+  const [feedback, setFeedback] = useState("");
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const note = String(data.get("message") ?? "").trim();
-    const company = String(data.get("company") ?? "").trim();
+  // "Tell me about your project" links here with ?topic=contract.
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get("topic");
+    if (requested && TOPICS.some((t) => t.value === requested)) {
+      setTopic(requested);
+    }
+  }, [location.search]);
 
-    if (!name) {
-      setStatus("error");
-      setMessage("Add your name.");
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!e.currentTarget.checkValidity()) {
+      e.currentTarget.reportValidity();
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatus("error");
-      setMessage("Add a valid email address.");
-      return;
-    }
-    if (!note) {
-      setStatus("error");
-      setMessage("Write a message.");
-      return;
-    }
-
     setStatus("sending");
-    setMessage("");
+    setFeedback("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, email, message: note, company }),
+        body: JSON.stringify({ name, email, topic, message, company }),
       });
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        throw new Error(body?.error || "The message was not saved.");
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        throw new Error(
+          payload.error ||
+            `The form isn't working right now. Please email me at ${EMAIL}.`,
+        );
       }
-      form.reset();
       setStatus("sent");
-      setMessage("Saved. I will reply by email.");
-    } catch (error) {
+      setFeedback("Thanks, I got your message and will get back to you.");
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
       setStatus("error");
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "The message was not saved.",
+      setFeedback(
+        err instanceof Error
+          ? err.message
+          : `Something went wrong. Please email me at ${EMAIL}.`,
       );
     }
   }
 
   return (
-    <form className="form" onSubmit={onSubmit} noValidate>
-      <div className="honeypot" aria-hidden="true">
-        <label htmlFor="company">Company</label>
-        <input id="company" name="company" tabIndex={-1} autoComplete="off" />
+    <form className="contact-form" onSubmit={handleSubmit} noValidate>
+      <div className="field-row">
+        <div className="field">
+          <label htmlFor="cf-name">Name</label>
+          <input
+            id="cf-name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="cf-email">Email</label>
+          <input
+            id="cf-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={200}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
       </div>
+
       <div className="field">
-        <label htmlFor="name">Name</label>
+        <label htmlFor="cf-topic">What's this about?</label>
+        <select
+          id="cf-topic"
+          name="topic"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+        >
+          {TOPICS.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="hp-field" aria-hidden="true">
+        <label htmlFor="cf-company">Company</label>
         <input
-          id="name"
-          name="name"
-          autoComplete="name"
-          required
-          maxLength={80}
+          id="cf-company"
+          name="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
         />
       </div>
+
       <div className="field">
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
+        <label htmlFor="cf-message">Message</label>
+        <textarea
+          id="cf-message"
+          name="message"
+          rows={6}
           required
-          maxLength={200}
+          maxLength={4000}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
         />
       </div>
-      <div className="field">
-        <label htmlFor="message">Message</label>
-        <textarea id="message" name="message" required maxLength={4000} rows={6} />
+
+      <div className="form-footer">
+        <button type="submit" className="button" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send message"}
+        </button>
+        <p
+          className={`form-status ${status === "error" ? "is-error" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {feedback}
+        </p>
       </div>
-      <button type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending" : "Send"}
-      </button>
-      <p role="status" aria-live="polite" className={status === "error" ? "form-error" : "form-status"}>
-        {message}
-      </p>
     </form>
   );
 }

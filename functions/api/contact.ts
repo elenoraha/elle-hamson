@@ -2,6 +2,12 @@ import type { Env } from "../env";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const TOPIC_LABELS: Record<string, string> = {
+  job: "Full-time role",
+  contract: "Contract project",
+  other: "Other",
+};
+
 function json(body: unknown, status = 200) {
   return Response.json(body, { status });
 }
@@ -31,7 +37,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const name = typeof data.name === "string" ? data.name.trim() : "";
   const email = typeof data.email === "string" ? data.email.trim() : "";
-  const message = typeof data.message === "string" ? data.message.trim() : "";
+  const body = typeof data.message === "string" ? data.message.trim() : "";
+  const topic =
+    typeof data.topic === "string" && TOPIC_LABELS[data.topic]
+      ? TOPIC_LABELS[data.topic]
+      : TOPIC_LABELS.other;
 
   if (name.length < 1 || name.length > 80) {
     return json({ error: "Add your name." }, 400);
@@ -39,9 +49,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!EMAIL.test(email) || email.length > 200) {
     return json({ error: "Add a valid email address." }, 400);
   }
-  if (message.length < 1 || message.length > 4000) {
+  if (body.length < 1 || body.length > 4000) {
     return json({ error: "Write a message." }, 400);
   }
+
+  // The topic goes at the start of the message so the table needs no new column.
+  const message = `[${topic}] ${body}`;
 
   await env.DB.prepare(
     "INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)",

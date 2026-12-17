@@ -25,16 +25,10 @@ npx wrangler d1 execute elle-hamson --remote --file=schema.sql
 npx wrangler pages deploy dist
 ```
 
-## Private interfaces
+## Editing the content
 
-This repository is the public site. It does not contain the source for Voter Formation Project, Wordchain, or Skin Perry.
+All project, experience and skills copy is in `src/data/projects.ts`. Each project gets a page at `/work/<slug>`. The three interactive demos (WordChain phone, Senate map, polling place finder) are in `src/components`, with their styles in `src/components/demos.css`.
 
-Each of those can be deployed from its own private repository. Set the matching variable at build time and the case study embeds that deployment:
+Contact form messages are saved to the `contacts` table. Each message starts with the topic the sender picked, for example `[Contract project]`.
 
-```bash
-VITE_DEMO_VFP=https://example.com
-VITE_DEMO_WORDCHAIN=https://example.com
-VITE_DEMO_SCOTT=https://example.com
-```
-
-See `.env.example`.
+Vite needs Node 18 or newer.

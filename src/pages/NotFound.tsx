@@ -1,18 +1,22 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 export function NotFound() {
-  useEffect(() => {
-    document.title = "Page not found — Elle Hamson";
-  }, []);
-
   return (
-    <section className="hero">
-      <p className="kicker">404</p>
-      <h1>That page is not here.</h1>
-      <p className="lede">
-        <Link to="/">Back to the work</Link>
-      </p>
+    <section className="intro">
+      <div className="container">
+        <h1>Page not found</h1>
+        <p className="intro-text">
+          That page doesn't exist, or it moved when I reorganized the site.
+        </p>
+        <div className="button-row">
+          <Link to="/" className="button">
+            Go to the home page
+          </Link>
+          <Link to="/#work" className="button button-secondary">
+            See my work
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

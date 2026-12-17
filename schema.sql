@@ -15,9 +15,9 @@ CREATE TABLE IF NOT EXISTS projects (
 );
 
 INSERT OR REPLACE INTO projects (slug, title, summary, visibility, sort_order) VALUES
-  ('voter-formation-project', 'Voter Formation Project', 'Election infrastructure, a multilingual registration tool, and the team that kept it up.', 'private', 1),
-  ('wordchain', 'Wordchain', 'A daily word-chain game. The interface is live. The repository stays private.', 'private', 2),
-  ('skin-perry', 'Skin Perry', 'A two-page campaign site built like a product landing page.', 'private', 3),
-  ('authentic', 'Campaign sites', 'National and state campaign websites, a shared platform, and a faster way to ship them.', 'public', 4),
-  ('community-tech-alliance', 'Community Tech Alliance', 'Partner data tools, client applications, and an agent over a semantic layer.', 'private', 5),
-  ('onpoint', 'OnPoint', 'Interactive tools and data visualizations for a credit union.', 'public', 6);
+  ('uw-wordchain', 'UW WordChain', 'Daily SMS-driven word game designed from wireframes and built end-to-end with Next.js, Supabase, Twilio, and Resend.', 'private', 1),
+  ('scott-perry-skincare', 'Scott Perry Skincare', 'Satirical DTC skincare storefront and itemized tariff receipt built as a PA-10 congressional campaign site.', 'private', 2),
+  ('campaign-and-credit-union-sites', 'Accessible Websites (Ilhan Omar, Adam Schiff, OnPoint)', 'High-traffic campaign and financial platforms engineered with WCAG 2.1 AA / ADA compliance at the center.', 'public', 3),
+  ('senate-majority-map', 'Senate Majority PAC Delegation Map', 'Interactive 50-state SVG delegation and 2028 race tracker with full keyboard and screen-reader operability.', 'public', 4),
+  ('vfp-polling-finder', 'Voter Formation Project Polling Location Finder', 'Geospatial Early Voting, Election Day, and Ballot Drop-Off lookup built for millions of election-season users.', 'private', 5),
+  ('community-tech-alliance', 'Community Tech Alliance Data & Agent Infrastructure', 'Partner data pipelines in Airflow, B2B React/Django applications, and an AI data agent on Google ADK and MCP over Cube.', 'private', 6);
