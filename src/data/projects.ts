@@ -31,6 +31,10 @@ export interface Project {
   meta: string;
   /** Short text for the card on the home page. */
   summary: string;
+  /** Background tint and strong color, taken from the project's own brand. */
+  color: { tint: string; ink: string };
+  /** Short label shown on the card, e.g. "Live demo". */
+  tags: string[];
   card: { image?: string; imageAlt: string; position?: string };
   intro: string[];
   facts: Fact[];
@@ -47,9 +51,12 @@ export const PROJECTS: Project[] = [
     meta: "Lead full-stack engineer · 2022–2025",
     summary:
       "Voter registration and polling place tools used by millions of voters. I led the engineering team and kept everything running through election traffic.",
+    color: { tint: "#efe4f2", ink: "#6d2378" },
+    tags: ["Team lead", "Infrastructure", "Live demo"],
     card: {
       image: "/grabs/vfp-finder.png",
       imageAlt: "Polling place finder showing a map with voting locations and a list of nearby sites",
+      position: "left top",
     },
     intro: [
       "Voter Formation Project runs digital campaigns that help people register and vote. Their tools see most of their traffic in a few days before each deadline, and on election day there's no second chance if something breaks.",
@@ -81,6 +88,8 @@ export const PROJECTS: Project[] = [
     meta: "Contract project · 2026",
     summary:
       "A daily word game for the University of Wisconsin community, played by passing it along over text. I wrote the requirements, drew the wireframes and built the whole app.",
+    color: { tint: "#ecebe6", ink: "#111111" },
+    tags: ["Wireframes", "Full-stack", "Live demo"],
     card: {
       image: "/grabs/wordchain-play.png",
       imageAlt: "WordChain turn screen asking the player for a word that starts with R",
@@ -114,10 +123,12 @@ export const PROJECTS: Project[] = [
     meta: "Authentic and PixelSpoke · 2017–2022",
     summary:
       "Sites for Ilhan Omar, Adam Schiff and OnPoint Community Credit Union. Partner teams designed them. I led the engineering and made sure they were accessible.",
+    color: { tint: "#e3e9f8", ink: "#1d3a8f" },
+    tags: ["Accessibility", "Team lead"],
     card: {
       image: "/work/schiff-desktop.jpg",
       imageAlt: "Adam Schiff for Senate homepage",
-      position: "top",
+      position: "left top",
     },
     intro: [
       "I spent five years at agencies building sites like these. The visual design came from the client or a partner studio. My job was to build it so it worked for everyone, held up under heavy traffic, and could launch on a campaign's timeline.",
@@ -187,6 +198,8 @@ export const PROJECTS: Project[] = [
     meta: "Senate Majority PAC",
     summary:
       "An interactive map of every state's senators and the 2028 Senate races. It works with a mouse, a keyboard or a screen reader.",
+    color: { tint: "#dde6ef", ink: "#083053" },
+    tags: ["Data viz", "Accessibility", "Live demo"],
     card: {
       image: "/grabs/senate-preview.png",
       imageAlt: "Map of the United States with states shaded by whether they have a 2028 Senate race",
@@ -221,6 +234,8 @@ export const PROJECTS: Project[] = [
     meta: "Campaign site, PA-10 · 2026",
     summary:
       "A satirical skincare brand about Rep. Scott Perry, ending in a checkout receipt that shows what his tariff votes cost. Concept, design and build.",
+    color: { tint: "#ece4fb", ink: "#c2186b" },
+    tags: ["Concept", "Design", "Build"],
     card: {
       image: "/grabs/skin-hero.png",
       imageAlt: "Scott Perry Skincare homepage styled like a skincare brand",

@@ -19,10 +19,10 @@
   --forest: #174c3c;
   --radius-md: 12px;
   --radius-lg: 18px;
-  --font-display: "Public Sans", system-ui, sans-serif;
-  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
-  --font-vfp: "Montserrat", "Public Sans", sans-serif;
+  --font-vfp: "Montserrat", "Schibsted Grotesk", sans-serif;
 }
 
 /* THE CELLPHONE STAGE & BEZEL */

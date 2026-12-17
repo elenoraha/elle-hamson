@@ -1,28 +1,34 @@
 # Elle Hamson
 
-Portfolio site. React and TypeScript on Cloudflare Pages, with a Worker API and a D1 database for contact messages.
+Portfolio site for ellehamson.com. React and TypeScript, deployed as a Cloudflare Worker that serves the built site and handles the contact form (`worker/index.ts`). Contact messages go to a D1 database.
 
 ## Run it locally
 
 ```bash
 npm install
-npm run dev
+npm run dev            # the site, with hot reload (contact form not available)
+npm run build && npx wrangler dev   # the full Worker, including /api/contact
 ```
 
-The contact form and the project index talk to `/api/*`. Those routes run as Cloudflare Pages Functions. To try them with the database:
+## Deploy
+
+Cloudflare builds from the `main` branch with `npm run build`, then deploys with `npx wrangler deploy`. Settings are in `wrangler.toml`.
+
+## Turn on the contact form database
+
+Until this is done, the form asks people to email instead.
 
 ```bash
-npm run build
-npx wrangler d1 execute elle-hamson --local --file=schema.sql
-npx wrangler pages dev dist
-```
-
-Create the hosted database once, put its id in `wrangler.toml`, then apply the schema:
-
-```bash
+npx wrangler login
 npx wrangler d1 create elle-hamson
+# paste the database_id it prints into wrangler.toml and uncomment the [[d1_databases]] block
 npx wrangler d1 execute elle-hamson --remote --file=schema.sql
-npx wrangler pages deploy dist
+```
+
+Read messages with:
+
+```bash
+npx wrangler d1 execute elle-hamson --remote --command "SELECT * FROM contacts ORDER BY id DESC"
 ```
 
 ## Editing the content
@@ -31,4 +37,4 @@ All project, experience and skills copy is in `src/data/projects.ts`. Each proje
 
 Contact form messages are saved to the `contacts` table. Each message starts with the topic the sender picked, for example `[Contract project]`.
 
-Vite needs Node 18 or newer.
+Vite and wrangler need Node 20 or newer.

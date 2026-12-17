@@ -1,6 +1,14 @@
-import type { Env } from "../env";
+// Cloudflare Worker: serves the built site from ./dist and handles the
+// contact form at POST /api/contact.
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export interface Env {
+  ASSETS: Fetcher;
+  /** Optional until the D1 database is created and bound in wrangler.toml. */
+  DB?: D1Database;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTACT_EMAIL = "admin@ellehamson.com";
 
 const TOPIC_LABELS: Record<string, string> = {
   job: "Full-time role",
@@ -12,10 +20,9 @@ function json(body: unknown, status = 200) {
   return Response.json(body, { status });
 }
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+async function handleContact(request: Request, env: Env): Promise<Response> {
   const origin = request.headers.get("Origin");
-  const expected = new URL(request.url).origin;
-  if (origin !== expected) {
+  if (origin !== new URL(request.url).origin) {
     return json({ error: "That request came from somewhere else." }, 403);
   }
 
@@ -25,12 +32,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } catch {
     return json({ error: "Send a name, email, and message." }, 400);
   }
-
   if (!payload || typeof payload !== "object") {
     return json({ error: "Send a name, email, and message." }, 400);
   }
 
   const data = payload as Record<string, unknown>;
+  // Honeypot field: real people never fill it in.
   if (typeof data.company === "string" && data.company.trim() !== "") {
     return json({ ok: true }, 201);
   }
@@ -46,21 +53,40 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (name.length < 1 || name.length > 80) {
     return json({ error: "Add your name." }, 400);
   }
-  if (!EMAIL.test(email) || email.length > 200) {
+  if (!EMAIL_PATTERN.test(email) || email.length > 200) {
     return json({ error: "Add a valid email address." }, 400);
   }
   if (body.length < 1 || body.length > 4000) {
     return json({ error: "Write a message." }, 400);
   }
 
-  // The topic goes at the start of the message so the table needs no new column.
-  const message = `[${topic}] ${body}`;
+  if (!env.DB) {
+    return json(
+      { error: `The form isn't connected yet. Please email me at ${CONTACT_EMAIL}.` },
+      503,
+    );
+  }
 
-  await env.DB.prepare(
-    "INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)",
-  )
-    .bind(name, email, message)
+  // The topic goes at the start of the message so the table needs no new column.
+  await env.DB.prepare("INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)")
+    .bind(name, email, `[${topic}] ${body}`)
     .run();
 
   return json({ ok: true }, 201);
-};
+}
+
+export default {
+  async fetch(request, env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/contact") {
+      if (request.method !== "POST") {
+        return json({ error: "Method not allowed." }, 405);
+      }
+      return handleContact(request, env);
+    }
+    if (url.pathname.startsWith("/api/")) {
+      return json({ error: "Not found." }, 404);
+    }
+    return env.ASSETS.fetch(request);
+  },
+} satisfies ExportedHandler<Env>;

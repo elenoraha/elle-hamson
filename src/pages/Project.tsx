@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PollingFinder } from "../components/PollingFinder";
 import { SenateMap } from "../components/SenateMap";
@@ -18,14 +18,36 @@ export function Project() {
   const next = PROJECTS[(index + 1) % PROJECTS.length];
 
   return (
-    <article className="project-page" key={project.slug}>
-      <header className="project-header">
+    <article
+      className="project-page"
+      key={project.slug}
+      style={{ "--tint": project.color.tint, "--ink": project.color.ink } as CSSProperties}
+    >
+      <header className="project-hero">
         <div className="container">
           <Link to="/#work" className="back-link">
             ← All work
           </Link>
-          <h1>{project.title}</h1>
-          <p className="project-meta">{project.meta}</p>
+          <h1 data-reveal>{project.title}</h1>
+          <div className="project-hero-meta" data-reveal>
+            <p className="project-meta">{project.meta}</p>
+            <ul className="tag-list">
+              {project.tags.map((t) => (
+                <li key={t} className={t === "Live demo" ? "is-live" : ""}>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {project.card.image && (
+            <div className="project-hero-image" data-reveal>
+              <img
+                src={project.card.image}
+                alt={project.card.imageAlt}
+                style={{ objectPosition: project.card.position ?? "top" }}
+              />
+            </div>
+          )}
         </div>
       </header>
 
@@ -104,13 +126,23 @@ export function Project() {
         </section>
       )}
 
-      <nav className="next-project" aria-label="Next project">
-        <div className="container">
-          <Link to={`/work/${next.slug}`}>
+      <nav
+        className="next-project"
+        aria-label="Next project"
+        style={{ "--tint": next.color.tint, "--ink": next.color.ink } as CSSProperties}
+      >
+        <Link to={`/work/${next.slug}`} className="container next-inner">
+          <span>
             <span className="next-label">Next project</span>
-            <span className="next-title">{next.title} →</span>
-          </Link>
-        </div>
+            <span className="next-title">{next.title}</span>
+            <span className="next-summary">{next.summary}</span>
+          </span>
+          {next.card.image && (
+            <span className="next-image">
+              <img src={next.card.image} alt="" loading="lazy" />
+            </span>
+          )}
+        </Link>
       </nav>
     </article>
   );
